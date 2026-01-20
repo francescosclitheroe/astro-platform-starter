@@ -1,0 +1,962 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Potato & Panini Express - Order Online</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f5f5f5;
+            color: #333;
+        }
+
+        header {
+            background: linear-gradient(135deg, #d4541f 0%, #f7931e 100%);
+            color: white;
+            padding: 30px 20px;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        header h1 {
+            font-size: 2.5em;
+            margin-bottom: 5px;
+        }
+
+        header p {
+            font-size: 1.1em;
+            opacity: 0.95;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .location-selector {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .location-selector h2 {
+            color: #d4541f;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+        }
+
+        .location-options {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .location-btn {
+            flex: 1;
+            min-width: 200px;
+            padding: 15px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            background: white;
+            cursor: pointer;
+            font-size: 1em;
+            transition: all 0.3s ease;
+        }
+
+        .location-btn.active {
+            background: #f7931e;
+            border-color: #d4541f;
+            color: white;
+            font-weight: bold;
+        }
+
+        .location-btn:hover {
+            border-color: #f7931e;
+        }
+
+        .menu-section {
+            margin-bottom: 40px;
+        }
+
+        .menu-section h2 {
+            background: #d4541f;
+            color: white;
+            padding: 15px;
+            border-radius: 8px 8px 0 0;
+            font-size: 1.8em;
+            margin-bottom: 0;
+        }
+
+        .menu-items {
+            background: white;
+            padding: 20px;
+            border-radius: 0 0 8px 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .menu-item {
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .menu-item:last-child {
+            border-bottom: none;
+        }
+
+        .item-details {
+            flex: 1;
+        }
+
+        .item-name {
+            font-weight: bold;
+            font-size: 1.1em;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .item-price {
+            color: #d4541f;
+            font-weight: bold;
+            font-size: 1.2em;
+        }
+
+        .item-extra {
+            color: #666;
+            font-size: 0.9em;
+            margin-top: 3px;
+        }
+
+        .item-quantity {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .qty-btn {
+            width: 35px;
+            height: 35px;
+            border: none;
+            background: #f7931e;
+            color: white;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 1.1em;
+            transition: background 0.2s ease;
+        }
+
+        .qty-btn:hover {
+            background: #d4541f;
+        }
+
+        .qty-display {
+            min-width: 30px;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        .add-to-cart {
+            padding: 8px 15px;
+            background: #f7931e;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background 0.2s ease;
+        }
+
+        .add-to-cart:hover {
+            background: #d4541f;
+        }
+
+        .add-to-cart:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .addon-selector {
+            background: #f9f9f9;
+            padding: 12px;
+            border-radius: 4px;
+            margin-top: 10px;
+            border-left: 3px solid #f7931e;
+        }
+
+        .addon-selector label {
+            display: flex;
+            align-items: center;
+            margin-bottom: 8px;
+            cursor: pointer;
+            font-weight: normal;
+            color: #333;
+        }
+
+        .addon-selector label:last-child {
+            margin-bottom: 0;
+        }
+
+        .addon-selector input[type="checkbox"],
+        .addon-selector input[type="radio"] {
+            margin-right: 8px;
+            cursor: pointer;
+            width: 18px;
+            height: 18px;
+        }
+
+        .addon-price {
+            color: #d4541f;
+            font-weight: bold;
+            margin-left: auto;
+        }
+
+        .cart-section {
+            position: sticky;
+            bottom: 20px;
+            right: 20px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            padding: 20px;
+            max-width: 350px;
+            margin-left: 20px;
+        }
+
+        .cart-header {
+            font-size: 1.4em;
+            font-weight: bold;
+            color: #d4541f;
+            margin-bottom: 15px;
+            border-bottom: 2px solid #f7931e;
+            padding-bottom: 10px;
+        }
+
+        .cart-empty {
+            color: #999;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .cart-items {
+            max-height: 300px;
+            overflow-y: auto;
+            margin-bottom: 15px;
+        }
+
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            background: #f9f9f9;
+            border-radius: 4px;
+            margin-bottom: 8px;
+            font-size: 0.95em;
+        }
+
+        .cart-item-name {
+            font-weight: bold;
+        }
+
+        .cart-item-price {
+            color: #d4541f;
+            font-weight: bold;
+        }
+
+        .remove-item {
+            background: #ff6b6b;
+            color: white;
+            border: none;
+            width: 25px;
+            height: 25px;
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 0.8em;
+        }
+
+        .cart-total {
+            background: #f7931e;
+            color: white;
+            padding: 15px;
+            border-radius: 4px;
+            font-size: 1.3em;
+            font-weight: bold;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .checkout-btn {
+            width: 100%;
+            padding: 15px;
+            background: #d4541f;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            font-size: 1.1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.2s ease;
+        }
+
+        .checkout-btn:hover:not(:disabled) {
+            background: #b83d17;
+        }
+
+        .checkout-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .error-message {
+            background: #fee;
+            color: #c33;
+            padding: 15px;
+            border-radius: 4px;
+            margin-bottom: 20px;
+            border-left: 4px solid #c33;
+        }
+
+        .success-message {
+            background: #efe;
+            color: #3c3;
+            padding: 15px;
+            border-radius: 4px;
+            margin-bottom: 20px;
+            border-left: 4px solid #3c3;
+        }
+
+        .order-summary {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .order-summary h3 {
+            color: #d4541f;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 1em;
+            font-family: inherit;
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            max-width: 500px;
+            width: 90%;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+        }
+
+        .modal-header {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #d4541f;
+            margin-bottom: 20px;
+        }
+
+        .close-modal {
+            float: right;
+            font-size: 1.5em;
+            cursor: pointer;
+            color: #999;
+        }
+
+        .close-modal:hover {
+            color: #333;
+        }
+
+        @media (max-width: 768px) {
+            header h1 {
+                font-size: 1.8em;
+            }
+
+            .location-options {
+                flex-direction: column;
+            }
+
+            .location-btn {
+                min-width: auto;
+            }
+
+            .cart-section {
+                position: static;
+                max-width: 100%;
+                margin-left: 0;
+                margin-top: 30px;
+            }
+
+            .menu-item {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .item-quantity {
+                width: 100%;
+                justify-content: space-between;
+                margin-top: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>🥔 Potato & Panini Express 🥪</h1>
+        <p>Fresh, Delicious, Quick Service</p>
+    </header>
+
+    <div class="container">
+        <div class="location-selector">
+            <h2>📍 How would you like to receive your order?</h2>
+            <div class="location-options">
+                <button class="location-btn active" onclick="selectLocation('delivery')">
+                    🚗 Delivery to Clitheroe
+                </button>
+                <button class="location-btn" onclick="selectLocation('collection')">
+                    🏪 Collection from BB7 1AG
+                </button>
+            </div>
+        </div>
+
+        <div id="error-container"></div>
+
+        <!-- BAKED POTATOES MENU -->
+        <div class="menu-section">
+            <h2>🥔 BAKED POTATOES</h2>
+            <div class="menu-items">
+                <div class="menu-item">
+                    <div class="item-details">
+                        <div class="item-name">Cheese or Beans</div>
+                        <div class="item-price">£5.00</div>
+                        <div class="addon-selector">
+                            <label><input type="checkbox" id="addon-cheese-onions" onchange="updateAddonPrice('potato-cheese')"> Crispy Onions <span class="addon-price">+50p</span></label>
+                            <label><input type="radio" name="cheese-butter" value="none" checked onchange="updateAddonPrice('potato-cheese')"> No Butter</label>
+                            <label><input type="radio" name="cheese-butter" value="normal" onchange="updateAddonPrice('potato-cheese')"> Normal Butter</label>
+                            <label><input type="radio" name="cheese-butter" value="garlic" onchange="updateAddonPrice('potato-cheese')"> Garlic Butter</label>
+                        </div>
+                    </div>
+                    <div class="item-quantity">
+                        <button class="qty-btn" onclick="updateQty('potato-cheese', -1)">−</button>
+                        <span class="qty-display" id="qty-potato-cheese">0</span>
+                        <button class="qty-btn" onclick="updateQty('potato-cheese', 1)">+</button>
+                        <button class="add-to-cart" onclick="addToCartWithAddons('Cheese or Beans', 5.00, 'potato-cheese')">Add</button>
+                    </div>
+                </div>
+
+                <div class="menu-item">
+                    <div class="item-details">
+                        <div class="item-name">Cheese & Beans</div>
+                        <div class="item-price">£6.00</div>
+                        <div class="addon-selector">
+                            <label><input type="checkbox" id="addon-cheesebeans-onions" onchange="updateAddonPrice('potato-cheesebeans')"> Crispy Onions <span class="addon-price">+50p</span></label>
+                            <label><input type="radio" name="cheesebeans-butter" value="none" checked onchange="updateAddonPrice('potato-cheesebeans')"> No Butter</label>
+                            <label><input type="radio" name="cheesebeans-butter" value="normal" onchange="updateAddonPrice('potato-cheesebeans')"> Normal Butter</label>
+                            <label><input type="radio" name="cheesebeans-butter" value="garlic" onchange="updateAddonPrice('potato-cheesebeans')"> Garlic Butter</label>
+                        </div>
+                    </div>
+                    <div class="item-quantity">
+                        <button class="qty-btn" onclick="updateQty('potato-cheesebeans', -1)">−</button>
+                        <span class="qty-display" id="qty-potato-cheesebeans">0</span>
+                        <button class="qty-btn" onclick="updateQty('potato-cheesebeans', 1)">+</button>
+                        <button class="add-to-cart" onclick="addToCartWithAddons('Cheese & Beans', 6.00, 'potato-cheesebeans')">Add</button>
+                    </div>
+                </div>
+
+                <div class="menu-item">
+                    <div class="item-details">
+                        <div class="item-name">Chicken Curry</div>
+                        <div class="item-price">£7.00</div>
+                        <div class="addon-selector">
+                            <label><input type="checkbox" id="addon-curry-onions" onchange="updateAddonPrice('potato-curry')"> Crispy Onions <span class="addon-price">+50p</span></label>
+                            <label><input type="radio" name="curry-butter" value="none" checked onchange="updateAddonPrice('potato-curry')"> No Butter</label>
+                            <label><input type="radio" name="curry-butter" value="normal" onchange="updateAddonPrice('potato-curry')"> Normal Butter</label>
+                            <label><input type="radio" name="curry-butter" value="garlic" onchange="updateAddonPrice('potato-curry')"> Garlic Butter</label>
+                        </div>
+                    </div>
+                    <div class="item-quantity">
+                        <button class="qty-btn" onclick="updateQty('potato-curry', -1)">−</button>
+                        <span class="qty-display" id="qty-potato-curry">0</span>
+                        <button class="qty-btn" onclick="updateQty('potato-curry', 1)">+</button>
+                        <button class="add-to-cart" onclick="addToCartWithAddons('Chicken Curry', 7.00, 'potato-curry')">Add</button>
+                    </div>
+                </div>
+
+                <div class="menu-item">
+                    <div class="item-details">
+                        <div class="item-name">Salt N Pepper</div>
+                        <div class="item-price">£7.00</div>
+                        <div class="addon-selector">
+                            <label><input type="checkbox" id="addon-salt-onions" onchange="updateAddonPrice('potato-salt')"> Crispy Onions <span class="addon-price">+50p</span></label>
+                            <label><input type="radio" name="salt-butter" value="none" checked onchange="updateAddonPrice('potato-salt')"> No Butter</label>
+                            <label><input type="radio" name="salt-butter" value="normal" onchange="updateAddonPrice('potato-salt')"> Normal Butter</label>
+                            <label><input type="radio" name="salt-butter" value="garlic" onchange="updateAddonPrice('potato-salt')"> Garlic Butter</label>
+                        </div>
+                    </div>
+                    <div class="item-quantity">
+                        <button class="qty-btn" onclick="updateQty('potato-salt', -1)">−</button>
+                        <span class="qty-display" id="qty-potato-salt">0</span>
+                        <button class="qty-btn" onclick="updateQty('potato-salt', 1)">+</button>
+                        <button class="add-to-cart" onclick="addToCartWithAddons('Salt N Pepper', 7.00, 'potato-salt')">Add</button>
+                    </div>
+                </div>
+
+                <div class="menu-item">
+                    <div class="item-details">
+                        <div class="item-name">Bolognese</div>
+                        <div class="item-price">£8.00</div>
+                        <div class="item-extra">Crispy Onions 50p Extra</div>
+                        <div class="addon-selector">
+                            <label><input type="checkbox" id="addon-bolognese-onions" onchange="updateAddonPrice('potato-bolognese')"> Crispy Onions <span class="addon-price">+50p</span></label>
+                            <label><input type="radio" name="bolognese-butter" value="none" checked onchange="updateAddonPrice('potato-bolognese')"> No Butter</label>
+                            <label><input type="radio" name="bolognese-butter" value="normal" onchange="updateAddonPrice('potato-bolognese')"> Normal Butter</label>
+                            <label><input type="radio" name="bolognese-butter" value="garlic" onchange="updateAddonPrice('potato-bolognese')"> Garlic Butter</label>
+                        </div>
+                    </div>
+                    <div class="item-quantity">
+                        <button class="qty-btn" onclick="updateQty('potato-bolognese', -1)">−</button>
+                        <span class="qty-display" id="qty-potato-bolognese">0</span>
+                        <button class="qty-btn" onclick="updateQty('potato-bolognese', 1)">+</button>
+                        <button class="add-to-cart" onclick="addToCartWithAddons('Bolognese', 8.00, 'potato-bolognese')">Add</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- PANINIS MENU -->
+        <div class="menu-section">
+            <h2>🥪 PANINIS</h2>
+            <div class="menu-items">
+                <div class="menu-item">
+                    <div class="item-details">
+                        <div class="item-name">Cheese</div>
+                        <div class="item-price">£3.50</div>
+                    </div>
+                    <div class="item-quantity">
+                        <button class="qty-btn" onclick="updateQty('panini-cheese', -1)">−</button>
+                        <span class="qty-display" id="qty-panini-cheese">0</span>
+                        <button class="qty-btn" onclick="updateQty('panini-cheese', 1)">+</button>
+                        <button class="add-to-cart" onclick="addToCart('Cheese Panini', 3.50, 'panini-cheese')">Add</button>
+                    </div>
+                </div>
+
+                <div class="menu-item">
+                    <div class="item-details">
+                        <div class="item-name">Cheese & Beans</div>
+                        <div class="item-price">£4.00</div>
+                    </div>
+                    <div class="item-quantity">
+                        <button class="qty-btn" onclick="updateQty('panini-cheesebeans', -1)">−</button>
+                        <span class="qty-display" id="qty-panini-cheesebeans">0</span>
+                        <button class="qty-btn" onclick="updateQty('panini-cheesebeans', 1)">+</button>
+                        <button class="add-to-cart" onclick="addToCart('Cheese & Beans Panini', 4.00, 'panini-cheesebeans')">Add</button>
+                    </div>
+                </div>
+
+                <div class="menu-item">
+                    <div class="item-details">
+                        <div class="item-name">Pepperoni & Chicken</div>
+                        <div class="item-price">£5.00</div>
+                    </div>
+                    <div class="item-quantity">
+                        <button class="qty-btn" onclick="updateQty('panini-peppchick', -1)">−</button>
+                        <span class="qty-display" id="qty-panini-peppchick">0</span>
+                        <button class="qty-btn" onclick="updateQty('panini-peppchick', 1)">+</button>
+                        <button class="add-to-cart" onclick="addToCart('Pepperoni & Chicken Panini', 5.00, 'panini-peppchick')">Add</button>
+                    </div>
+                </div>
+
+                <div class="menu-item">
+                    <div class="item-details">
+                        <div class="item-name">Chicken Curry</div>
+                        <div class="item-price">£5.00</div>
+                    </div>
+                    <div class="item-quantity">
+                        <button class="qty-btn" onclick="updateQty('panini-curry', -1)">−</button>
+                        <span class="qty-display" id="qty-panini-curry">0</span>
+                        <button class="qty-btn" onclick="updateQty('panini-curry', 1)">+</button>
+                        <button class="add-to-cart" onclick="addToCart('Chicken Curry Panini', 5.00, 'panini-curry')">Add</button>
+                    </div>
+                </div>
+            </div>
+            <div style="background: white; padding: 15px; text-align: center; color: #666; font-style: italic;">
+                All paninis served with choice of butter & sauce
+            </div>
+        </div>
+    </div>
+
+    <!-- CART SIDEBAR -->
+    <div class="cart-section">
+        <div class="cart-header">🛒 Your Order</div>
+        <div id="cart-content">
+            <div class="cart-empty">Your cart is empty</div>
+        </div>
+        <div class="cart-total" id="cart-total" style="display:none;">
+            Total: £<span id="total-amount">0.00</span>
+        </div>
+        <button class="checkout-btn" id="checkout-btn" onclick="proceedToCheckout()" disabled>
+            Proceed to Order
+        </button>
+    </div>
+
+    <!-- CHECKOUT MODAL -->
+    <div id="checkout-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeModal()">&times;</span>
+            <div class="modal-header">Complete Your Order</div>
+            
+            <div id="checkout-summary"></div>
+
+            <div class="form-group">
+                <label for="name">Your Name *</label>
+                <input type="text" id="name" placeholder="Enter your name" required>
+            </div>
+
+            <div class="form-group">
+                <label for="phone">Phone Number *</label>
+                <input type="tel" id="phone" placeholder="Your phone number" required>
+            </div>
+
+            <div id="location-specific-fields"></div>
+
+            <div class="form-group">
+                <label for="instructions">Special Instructions</label>
+                <textarea id="instructions" placeholder="Any special requests or dietary requirements?"></textarea>
+            </div>
+
+            <button class="checkout-btn" onclick="submitOrder()" style="margin-top: 20px;">
+                Complete Order via WhatsApp
+            </button>
+        </div>
+    </div>
+
+    <script>
+        let cart = [];
+        let selectedLocation = 'delivery';
+        let quantities = {};
+        let itemAddons = {};
+
+        function selectLocation(location) {
+            selectedLocation = location;
+            document.querySelectorAll('.location-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            updateCheckoutFields();
+        }
+
+        function updateQty(itemId, change) {
+            quantities[itemId] = (quantities[itemId] || 0) + change;
+            if (quantities[itemId] < 0) quantities[itemId] = 0;
+            document.getElementById(`qty-${itemId}`).textContent = quantities[itemId];
+        }
+
+        function updateAddonPrice(itemId) {
+            // Store addon selections but don't affect displayed price
+        }
+
+        function getAddonsForItem(itemId) {
+            const addons = { crispy_onions: false, butter: 'none' };
+            
+            if (itemId === 'potato-bolognese') {
+                addons.crispy_onions = document.getElementById('addon-bolognese-onions').checked;
+                addons.butter = document.querySelector('input[name="bolognese-butter"]:checked').value;
+            } else if (itemId === 'potato-cheese') {
+                addons.crispy_onions = document.getElementById('addon-cheese-onions').checked;
+                addons.butter = document.querySelector('input[name="cheese-butter"]:checked').value;
+            } else if (itemId === 'potato-cheesebeans') {
+                addons.crispy_onions = document.getElementById('addon-cheesebeans-onions').checked;
+                addons.butter = document.querySelector('input[name="cheesebeans-butter"]:checked').value;
+            } else if (itemId === 'potato-curry') {
+                addons.crispy_onions = document.getElementById('addon-curry-onions').checked;
+                addons.butter = document.querySelector('input[name="curry-butter"]:checked').value;
+            } else if (itemId === 'potato-salt') {
+                addons.crispy_onions = document.getElementById('addon-salt-onions').checked;
+                addons.butter = document.querySelector('input[name="salt-butter"]:checked').value;
+            }
+            
+            return addons;
+        }
+
+        function addToCart(name, price, itemId) {
+            const qty = quantities[itemId] || 0;
+            if (qty === 0) {
+                showError('Please select a quantity first');
+                return;
+            }
+
+            for (let i = 0; i < qty; i++) {
+                cart.push({ name, price, id: Math.random() });
+            }
+
+            quantities[itemId] = 0;
+            document.getElementById(`qty-${itemId}`).textContent = '0';
+            updateCartDisplay();
+            showError('', true);
+        }
+
+        function addToCartWithAddons(name, price, itemId) {
+            const qty = quantities[itemId] || 0;
+            if (qty === 0) {
+                showError('Please select a quantity first');
+                return;
+            }
+
+            const addons = getAddonsForItem(itemId);
+            let totalPrice = price;
+            let displayName = name;
+            let addonDetails = [];
+
+            if (addons.crispy_onions) {
+                totalPrice += 0.50;
+                addonDetails.push('+ Crispy Onions');
+            }
+
+            if (addons.butter !== 'none') {
+                const butterType = addons.butter === 'garlic' ? 'Garlic Butter' : 'Normal Butter';
+                addonDetails.push('+ ' + butterType);
+            }
+
+            if (addonDetails.length > 0) {
+                displayName = name + ' (' + addonDetails.join(', ') + ')';
+            }
+
+            for (let i = 0; i < qty; i++) {
+                cart.push({ name: displayName, price: totalPrice, id: Math.random() });
+            }
+
+            quantities[itemId] = 0;
+            document.getElementById(`qty-${itemId}`).textContent = '0';
+            
+            // Reset addons
+            document.getElementById('addon-bolognese-onions').checked = false;
+            document.querySelector('input[name="bolognese-butter"][value="none"]').checked = true;
+            document.getElementById('addon-cheese-onions').checked = false;
+            document.querySelector('input[name="cheese-butter"][value="none"]').checked = true;
+            document.getElementById('addon-cheesebeans-onions').checked = false;
+            document.querySelector('input[name="cheesebeans-butter"][value="none"]').checked = true;
+            document.getElementById('addon-curry-onions').checked = false;
+            document.querySelector('input[name="curry-butter"][value="none"]').checked = true;
+            document.getElementById('addon-salt-onions').checked = false;
+            document.querySelector('input[name="salt-butter"][value="none"]').checked = true;
+            
+            updateCartDisplay();
+            showError('', true);
+        }
+
+        function removeFromCart(index) {
+            cart.splice(index, 1);
+            updateCartDisplay();
+        }
+
+        function updateCartDisplay() {
+            const cartContent = document.getElementById('cart-content');
+            const cartTotal = document.getElementById('cart-total');
+            const checkoutBtn = document.getElementById('checkout-btn');
+
+            if (cart.length === 0) {
+                cartContent.innerHTML = '<div class="cart-empty">Your cart is empty</div>';
+                cartTotal.style.display = 'none';
+                checkoutBtn.disabled = true;
+            } else {
+                let total = 0;
+                cartContent.innerHTML = '<div class="cart-items">' + cart.map((item, idx) => {
+                    total += item.price;
+                    return `
+                        <div class="cart-item">
+                            <span>
+                                <span class="cart-item-name">${item.name}</span><br>
+                                <span class="cart-item-price">£${item.price.toFixed(2)}</span>
+                            </span>
+                            <button class="remove-item" onclick="removeFromCart(${idx})">×</button>
+                        </div>
+                    `;
+                }).join('') + '</div>';
+
+                document.getElementById('total-amount').textContent = total.toFixed(2);
+                cartTotal.style.display = 'block';
+                checkoutBtn.disabled = false;
+            }
+        }
+
+        function showError(message, success = false) {
+            const container = document.getElementById('error-container');
+            if (message) {
+                const className = success ? 'success-message' : 'error-message';
+                container.innerHTML = `<div class="${className}">${message}</div>`;
+                setTimeout(() => container.innerHTML = '', 3000);
+            } else {
+                container.innerHTML = '';
+            }
+        }
+
+        function proceedToCheckout() {
+            if (cart.length === 0) {
+                showError('Your cart is empty');
+                return;
+            }
+
+            const summary = document.getElementById('checkout-summary');
+            let total = 0;
+            const items = cart.map(item => {
+                total += item.price;
+                return item.name;
+            }).join('\n• ');
+
+            summary.innerHTML = `
+                <div class="order-summary">
+                    <h3>Order Summary</h3>
+                    <p><strong>Items:</strong></p>
+                    <p style="margin-left: 10px;">• ${items}</p>
+                    <p style="margin-top: 10px;"><strong>Total: £${total.toFixed(2)}</strong></p>
+                    <p style="margin-top: 10px; color: #666; font-size: 0.9em;">
+                        <strong>Delivery Method:</strong> ${selectedLocation === 'delivery' ? '🚗 Delivery to Clitheroe' : '🏪 Collection from BB7 1AG'}
+                    </p>
+                </div>
+            `;
+
+            updateCheckoutFields();
+            document.getElementById('checkout-modal').classList.add('active');
+        }
+
+        function updateCheckoutFields() {
+            const fieldsContainer = document.getElementById('location-specific-fields');
+            if (selectedLocation === 'delivery') {
+                fieldsContainer.innerHTML = `
+                    <div class="form-group">
+                        <label for="address">Delivery Address in Clitheroe *</label>
+                        <input type="text" id="address" placeholder="Your delivery address" required>
+                    </div>
+                `;
+            } else {
+                fieldsContainer.innerHTML = `
+                    <div class="form-group">
+                        <p style="background: #f0f0f0; padding: 10px; border-radius: 4px; color: #333;">
+                            <strong>📍 Collection Point:</strong> BB7 1AG<br>
+                            <small>Your order will be ready for collection at this location</small>
+                        </p>
+                    </div>
+                `;
+            }
+        }
+
+        function closeModal() {
+            document.getElementById('checkout-modal').classList.remove('active');
+        }
+
+        function submitOrder() {
+            const name = document.getElementById('name').value.trim();
+            const phone = document.getElementById('phone').value.trim();
+            const instructions = document.getElementById('instructions').value.trim();
+            
+            if (!name || !phone) {
+                showError('Please enter your name and phone number');
+                return;
+            }
+
+            let message = `*Potato & Panini Express Order*\n\n`;
+            message += `*Customer Name:* ${name}\n`;
+            message += `*Phone:* ${phone}\n\n`;
+
+            message += `*Order Items:*\n`;
+            const itemCounts = {};
+            cart.forEach(item => {
+                itemCounts[item.name] = (itemCounts[item.name] || 0) + 1;
+            });
+            Object.entries(itemCounts).forEach(([name, count]) => {
+                const price = cart.find(i => i.name === name).price * count;
+                message += `• ${name} x${count} - £${price.toFixed(2)}\n`;
+            });
+
+            let total = 0;
+            cart.forEach(item => total += item.price);
+            message += `\n*Total: £${total.toFixed(2)}*\n\n`;
+
+            if (selectedLocation === 'delivery') {
+                const address = document.getElementById('address').value.trim();
+                if (!address) {
+                    showError('Please enter your delivery address');
+                    return;
+                }
+                message += `*Delivery Address:* ${address}\n`;
+            } else {
+                message += `*Collection Point:* BB7 1AG\n`;
+            }
+
+            if (instructions) {
+                message += `*Special Instructions:* ${instructions}\n`;
+            }
+
+            const encodedMessage = encodeURIComponent(message);
+            const whatsappUrl = `https://wa.me/447384970540?text=${encodedMessage}`;
+            window.open(whatsappUrl, '_blank');
+
+            closeModal();
+            cart = [];
+            quantities = {};
+            Object.keys(quantities).forEach(key => {
+                document.getElementById(`qty-${key}`).textContent = '0';
+            });
+            updateCartDisplay();
+            showError('✓ Opening WhatsApp... Please complete your order there!', true);
+        }
+
+        // Initialize
+        updateCartDisplay();
+        updateCheckoutFields();
+    </script>
+</body>
+</html>
